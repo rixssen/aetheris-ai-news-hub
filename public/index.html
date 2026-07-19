@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aetheris Hub | AI News Aggregator & WhatsApp Alerts</title>
+  <meta name="description" content="Aetheris Hub gathers the latest AI updates from Reddit, TechCrunch, VentureBeat and sends formatted news briefings to your WhatsApp.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="logo-icon">
+          <i class="fa-solid fa-microchip animate-pulse"></i>
+          <span class="glowing-dot"></span>
+        </div>
+        <div class="logo-text">
+          <h1>Aetheris Hub</h1>
+          <span class="sub-logo">AI News & WhatsApp Alert Engine</span>
+        </div>
+      </div>
+      
+      <!-- Live Status Monitor -->
+      <div class="status-monitor">
+        <div class="status-card" id="scheduler-status-card">
+          <span class="status-label">Auto-Scheduler</span>
+          <div class="status-value-group">
+            <span class="status-indicator-dot" id="scheduler-dot"></span>
+            <span id="scheduler-status-text">Checking...</span>
+          </div>
+        </div>
+        <div class="status-card">
+          <span class="status-label">Last Broadcast</span>
+          <span class="status-value" id="last-run-text">Never</span>
+        </div>
+        <div class="status-card">
+          <span class="status-label">Port Active</span>
+          <span class="status-value pulse-green">3000</span>
+        </div>
+      </div>
+      
+      <!-- Primary Action -->
+      <div class="header-actions">
+        <button id="btn-force-sync" class="btn btn-primary btn-glow" title="Aggregates feed data and sends WhatsApp newsletter immediately">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Sync & Send Now</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-main-layout">
+      
+      <!-- Sidebar Settings Panel -->
+      <aside class="app-sidebar">
+        
+        <!-- Section 1: WhatsApp Integration -->
+        <section class="sidebar-section card" id="whatsapp-settings-section">
+          <h2>
+            <i class="fa-brands fa-whatsapp text-whatsapp"></i> 
+            <span>WhatsApp Settings</span>
+          </h2>
+          <p class="section-desc">Sends automated digests to your personal phone using CallMeBot.</p>
+          
+          <form id="form-whatsapp-settings">
+            <div class="form-group">
+              <label for="input-phone">Phone Number</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-phone"></i>
+                <input type="text" id="input-phone" placeholder="e.g. +34621342227" required>
+              </div>
+              <small class="form-tip">Include country code (e.g. +1 for US, +34 for Spain)</small>
+            </div>
+            
+            <div class="form-group">
+              <label for="input-apikey">CallMeBot API Key</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-key"></i>
+                <input type="password" id="input-apikey" placeholder="Enter API Key" required>
+                <button type="button" id="btn-toggle-apikey" class="btn-icon-inside" title="Show/Hide API Key">
+                  <i class="fa-solid fa-eye" id="apikey-eye-icon"></i>
+                </button>
+              </div>
+              <small class="form-tip">Get your free key by sending "I allow callmebot..." to +34 621 34 22 27 on WhatsApp</small>
+            </div>
+
+            <div class="form-toggle-group">
+              <span class="toggle-label">Enable Notifications</span>
+              <label class="switch-toggle">
+                <input type="checkbox" id="checkbox-whatsapp-enabled">
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+
+            <div class="settings-actions">
+              <button type="button" id="btn-test-whatsapp" class="btn btn-secondary">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <span>Test Alert</span>
+              </button>
+              <button type="submit" id="btn-save-whatsapp" class="btn btn-success">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Save Settings</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Section 2: Automated Scheduler -->
+        <section class="sidebar-section card" id="scheduler-settings-section">
+          <h2>
+            <i class="fa-solid fa-clock text-blue"></i>
+            <span>Auto-Broadcast</span>
+          </h2>
+          
+          <form id="form-scheduler-settings">
+            <div class="form-group">
+              <label for="select-frequency">Frequency Interval</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-calendar-days"></i>
+                <select id="select-frequency">
+                  <option value="hourly">Every Hour (Testing/High Frequency)</option>
+                  <option value="every-6h">Every 6 Hours</option>
+                  <option value="every-12h">Every 12 Hours</option>
+                  <option value="daily-9am">Daily at 9:00 AM</option>
+                  <option value="daily-8pm">Daily at 8:00 PM</option>
+                  <option value="weekly">Weekly (Monday 9 AM)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-toggle-group">
+              <span class="toggle-label">Scheduler Status</span>
+              <label class="switch-toggle">
+                <input type="checkbox" id="checkbox-scheduler-enabled">
+                <span class="slider-toggle bg-blue"></span>
+              </label>
+            </div>
+
+            <button type="submit" id="btn-save-scheduler" class="btn btn-primary btn-block">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>Apply Schedule</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Section 3: RSS Feed Sources Manager -->
+        <section class="sidebar-section card" id="feed-sources-section">
+          <h2>
+            <i class="fa-solid fa-rss text-orange"></i>
+            <span>RSS Feeds Manager</span>
+          </h2>
+          <p class="section-desc">Manage RSS/Atom links from AI subreddits and blogs.</p>
+
+          <ul class="sources-list" id="sources-list-container">
+            <!-- Dynamically populated -->
+            <li class="loading-placeholder">Loading sources...</li>
+          </ul>
+
+          <button id="btn-show-add-feed" class="btn btn-secondary btn-block">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add Custom Feed</span>
+          </button>
+
+          <!-- Add Feed Modal Overlay / Inline Form -->
+          <form id="form-add-feed" class="inline-add-form hidden">
+            <div class="form-group">
+              <label for="input-feed-name">Source Name</label>
+              <input type="text" id="input-feed-name" placeholder="e.g. OpenAI Blog" required>
+            </div>
+            <div class="form-group">
+              <label for="input-feed-url">RSS XML URL</label>
+              <input type="url" id="input-feed-url" placeholder="https://example.com/rss" required>
+            </div>
+            <div class="form-group">
+              <label for="select-feed-type">Source Category</label>
+              <select id="select-feed-type">
+                <option value="news">News / Blog</option>
+                <option value="reddit">Reddit Subreddit</option>
+              </select>
+            </div>
+            <div class="inline-form-actions">
+              <button type="button" id="btn-cancel-add-feed" class="btn btn-secondary btn-sm">Cancel</button>
+              <button type="submit" class="btn btn-success btn-sm">Add Source</button>
+            </div>
+          </form>
+        </section>
+      </aside>
+
+      <!-- Main Panel View -->
+      <main class="app-content">
+        
+        <!-- Navigation Tab bar -->
+        <nav class="content-tabs">
+          <button class="tab-btn active" id="tab-btn-news" data-tab="tab-news">
+            <i class="fa-solid fa-newspaper"></i>
+            <span>Aggregated AI News</span>
+            <span class="badge" id="badge-news-count">0</span>
+          </button>
+          <button class="tab-btn" id="tab-btn-social" data-tab="tab-social">
+            <i class="fa-brands fa-reddit"></i>
+            <span>Reddit Discussions</span>
+            <span class="badge" id="badge-social-count">0</span>
+          </button>
+          <button class="tab-btn" id="tab-btn-logs" data-tab="tab-logs">
+            <i class="fa-solid fa-list-check"></i>
+            <span>Delivery Logs</span>
+            <span class="badge badge-error hidden" id="badge-logs-error">!</span>
+          </button>
+        </nav>
+
+        <!-- Search and filters -->
+        <div class="content-filters" id="search-filter-container">
+          <div class="search-bar-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="input-search" placeholder="Filter articles by keywords...">
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-secondary active-filter" id="filter-all">All Sources</button>
+            <button class="btn btn-secondary" id="filter-reddit-only">Reddit Only</button>
+            <button class="btn btn-secondary" id="filter-news-only">News Only</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Aggregated News -->
+        <section class="tab-panel active" id="tab-news">
+          <div class="articles-grid" id="news-grid-container">
+            <!-- Dynamically populated cards -->
+            <div class="loading-state">
+              <i class="fa-solid fa-circle-notch fa-spin"></i>
+              <span>Aggregating news from AI sources...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Reddit Discussions -->
+        <section class="tab-panel" id="tab-social">
+          <div class="articles-grid" id="social-grid-container">
+            <!-- Dynamically populated cards -->
+            <div class="loading-state">
+              <i class="fa-solid fa-circle-notch fa-spin"></i>
+              <span>Fetching discussions...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: System Delivery Logs -->
+        <section class="tab-panel" id="tab-logs">
+          <div class="logs-container card">
+            <div class="logs-header">
+              <h3>Broadcasting History Log</h3>
+              <button id="btn-clear-logs-ui" class="btn btn-secondary btn-sm" title="Log clear helper" style="display:none;">Clear Logs</button>
+            </div>
+            <div class="table-wrapper">
+              <table class="logs-table" id="logs-data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Status</th>
+                    <th>Action Event</th>
+                    <th>Execution Details</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-body-container">
+                  <!-- Dynamically populated -->
+                  <tr>
+                    <td colspan="4" class="text-center">No logs generated yet. Trigger a sync or save settings to initialize.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Page Footer -->
+    <footer class="app-footer">
+      <div class="footer-copy">
+        <p>&copy; 2026 Aetheris AI Aggregator. Designed in Pair Programming. Open-source personal dashboard utility.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://api.callmebot.com" target="_blank" rel="noopener noreferrer">CallMeBot Services</a>
+        <span>&bull;</span>
+        <a href="https://reddit.com" target="_blank" rel="noopener">Reddit API Rss</a>
+      </div>
+    </footer>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container-div"></div>
+    
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
